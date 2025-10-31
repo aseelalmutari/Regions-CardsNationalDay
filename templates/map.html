@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}خريطة المناطق{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Compact Countdown Timer for Map Page */
+.compact-countdown {
+    background: linear-gradient(135deg, #F8FBFF 0%, #EBF4FF 100%);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 32px rgba(93, 173, 226, 0.15);
+    border: 1px solid rgba(93, 173, 226, 0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.compact-countdown::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #5DADE2, #52C4F0);
+}
+
+.compact-countdown-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.compact-timer-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.compact-timer-logo {
+    width: 50px;
+    height: auto;
+    filter: drop-shadow(0 4px 8px rgba(93, 173, 226, 0.3));
+}
+
+.compact-timer-text {
+    text-align: right;
+}
+
+.compact-timer-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.compact-timer-subtitle {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.compact-timer-display {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.compact-time-unit {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    min-width: 60px;
+    box-shadow: 0 4px 16px rgba(93, 173, 226, 0.1);
+    border: 1px solid rgba(93, 173, 226, 0.1);
+}
+
+.compact-time-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    font-family: 'Courier New', monospace;
+    margin-bottom: 0.25rem;
+}
+
+.compact-time-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.compact-time-separator {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    animation: blink 1s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+    .compact-countdown-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .compact-timer-text {
+        text-align: center;
+    }
+    
+    .compact-timer-display {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .compact-time-unit {
+        min-width: 50px;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .compact-time-value {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .compact-time-separator {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Compact National Day Countdown -->
+<div class="compact-countdown">
+    <div class="compact-countdown-content">
+        <div class="compact-timer-info">
+            <img src="{{ url_for('static', filename='images/IMG_2309.PNG') }}" alt="شعار اليوم الوطني" class="compact-timer-logo">
+            <div class="compact-timer-text">
+                <div class="compact-timer-title">العد التنازلي لليوم الوطني ٩٥</div>
+            </div>
+        </div>
+        
+        <div class="compact-timer-display" id="compactCountdownTimer">
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="compactSeconds">0</div>
+                <div class="compact-time-label">ثانية</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="compactMinutes">0</div>
+                <div class="compact-time-label">دقيقة</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="compactHours">0</div>
+                <div class="compact-time-label">ساعة</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="compactDays">0</div>
+                <div class="compact-time-label">يوم</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mb-4">
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header">
+            <div class="card-icon" style="background: linear-gradient(135deg, #58D68D, #27AE60);">
+                🗺️
+            </div>
+            <h1 class="card-title">خريطة مناطق المملكة العربية السعودية</h1>
+            <p class="card-subtitle">استكشف جميع المناطق الإدارية الـ13 مع معلومات تفصيلية</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="map-container">
+        {{ folium_map|safe }}
+    </div>
+</div>
+
+<div class="mt-4">
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div class="card" style="padding: 1rem;">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📍</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">13</h3>
+                <p style="color: var(--muted); font-size: 0.875rem;">منطقة إدارية</p>
+            </div>
+        </div>
+        
+        <div class="card" style="padding: 1rem;">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎓</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">5</h3>
+                <p style="color: var(--muted); font-size: 0.875rem;">ثانوية موهوبين تقنية</p>
+            </div>
+        </div>
+        
+        <div class="card" style="padding: 1rem;">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">👨‍🎓</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">بنين</h3>
+                <p style="color: var(--muted); font-size: 0.875rem;">5 مناطق</p>
+            </div>
+        </div>
+        
+        <div class="card" style="padding: 1rem;">
+            <div style="text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">👩‍🎓</div>
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">بنات</h3>
+                <p style="color: var(--muted); font-size: 0.875rem;">5 مناطق</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon" style="background: linear-gradient(135deg, #5DADE2, #52C4F0);">
+                🎓
+            </div>
+            <h3 class="card-title">مناطق ثانوية الموهوبين التقنية</h3>
+            <p class="card-subtitle">المناطق التي تحتوي على ثانوية الموهوبين التقنية</p>
+        </div>
+        <div class="card-body">
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div class="card" style="padding: 1rem; background: linear-gradient(135deg, #EBF4FF, #DBEAFE);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🏛️ الرياض</h4>
+                    <p style="color: var(--muted); font-size: 0.875rem; margin-bottom: 0.5rem;">العاصمة: الرياض</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنين ✓</span>
+                        <span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنات ✓</span>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 1rem; background: linear-gradient(135deg, #EBF4FF, #DBEAFE);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🕋 مكة المكرمة</h4>
+                    <p style="color: var(--muted); font-size: 0.875rem; margin-bottom: 0.5rem;">العاصمة: جدة</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنين ✓</span>
+                        <span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنات ✓</span>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 1rem; background: linear-gradient(135deg, #EBF4FF, #DBEAFE);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">⚡ المنطقة الشرقية</h4>
+                    <p style="color: var(--muted); font-size: 0.875rem; margin-bottom: 0.5rem;">العاصمة: الدمام</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنين ✓</span>
+                        <span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنات ✓</span>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 1rem; background: linear-gradient(135deg, #EBF4FF, #DBEAFE);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🌾 القصيم</h4>
+                    <p style="color: var(--muted); font-size: 0.875rem; margin-bottom: 0.5rem;">العاصمة: بريدة</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنين ✓</span>
+                        <span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنات ✓</span>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 1rem; background: linear-gradient(135deg, #EBF4FF, #DBEAFE);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🕌 المدينة المنورة</h4>
+                    <p style="color: var(--muted); font-size: 0.875rem; margin-bottom: 0.5rem;">العاصمة: المدينة المنورة</p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنين ✓</span>
+                        <span style="background: var(--accent); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem;">بنات ✓</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

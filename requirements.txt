@@ -1,0 +1,5 @@
+flask>=3.0
+folium>=0.16.0
+pillow>=10.0
+qrcode[pil]>=7.4
+hijri-converter>=2.3

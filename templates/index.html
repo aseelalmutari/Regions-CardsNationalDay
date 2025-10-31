@@ -1,0 +1,546 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية —اليوم الوطني{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Compact Countdown Timer for Main Page */
+.compact-countdown {
+    background: linear-gradient(135deg, #F8FBFF 0%, #EBF4FF 100%);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 32px rgba(93, 173, 226, 0.15);
+    border: 1px solid rgba(93, 173, 226, 0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.compact-countdown::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #5DADE2, #52C4F0);
+}
+
+.compact-countdown-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.compact-timer-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.compact-timer-logo {
+    width: 50px;
+    height: auto;
+    filter: drop-shadow(0 4px 8px rgba(93, 173, 226, 0.3));
+    animation: float 3s ease-in-out infinite;
+}
+
+.compact-timer-text {
+    text-align: right;
+}
+
+.compact-timer-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.compact-timer-subtitle {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.compact-timer-display {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.compact-time-unit {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    min-width: 60px;
+    box-shadow: 0 4px 16px rgba(93, 173, 226, 0.1);
+    border: 1px solid rgba(93, 173, 226, 0.1);
+    transition: all 0.3s ease;
+}
+
+.compact-time-unit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(93, 173, 226, 0.2);
+}
+
+.compact-time-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    font-family: 'Courier New', monospace;
+    margin-bottom: 0.25rem;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.compact-time-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.compact-time-separator {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+    animation: blink 1s ease-in-out infinite;
+}
+
+/* Animations */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.3; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .compact-countdown-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .compact-timer-text {
+        text-align: center;
+    }
+    
+    .compact-timer-display {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .compact-time-unit {
+        min-width: 50px;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .compact-time-value {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .compact-time-separator {
+        display: none;
+    }
+    
+    .compact-timer-display {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .compact-time-unit {
+        min-width: 120px;
+    }
+}
+
+
+.video-hero {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    height: 360px;
+    margin: 0 auto 2rem;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(93, 173, 226, 0.25);
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #5DADE2, #52C4F0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.video-preview:hover {
+    transform: scale(1.02);
+}
+
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.4));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.play-button {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: all;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.play-button:hover {
+    background: white;
+    transform: scale(1.1);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.play-button::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-left: 20px solid var(--primary);
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    margin-left: 4px;
+}
+
+.video-info {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 15px 20px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.video-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.national-day-logo {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 80px;
+    height: auto;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.video-info-logo {
+    width: 40px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.video-subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+/* Modal styles */
+.video-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    backdrop-filter: blur(5px);
+}
+
+.video-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 640px;
+    background: black;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    aspect-ratio: 16/9;
+}
+
+.modal-video {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.close-modal {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.close-modal:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.close-modal::before,
+.close-modal::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 2px;
+    background: white;
+    border-radius: 1px;
+}
+
+.close-modal::before {
+    transform: rotate(45deg);
+}
+
+.close-modal::after {
+    transform: rotate(-45deg);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .video-hero {
+        max-width: 100%;
+        height: 225px; /* 16:9 aspect ratio for mobile */
+        margin: 0 1rem 2rem;
+    }
+    
+    .play-button {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .play-button::before {
+        border-left: 15px solid var(--primary);
+        border-top: 9px solid transparent;
+        border-bottom: 9px solid transparent;
+        margin-left: 3px;
+    }
+    
+    .video-info {
+        bottom: 15px;
+        right: 15px;
+        padding: 10px 15px;
+    }
+    
+    .video-title {
+        font-size: 0.9rem;
+    }
+    
+    .national-day-logo {
+        width: 60px;
+        top: 15px;
+        left: 15px;
+    }
+    
+    .video-info-logo {
+        width: 30px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        max-width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Compact National Day Countdown -->
+<div class="compact-countdown">
+    <div class="compact-countdown-content">
+        <div class="compact-timer-info">
+            <img src="{{ url_for('static', filename='images/IMG_2309.PNG') }}" alt="شعار اليوم الوطني" class="compact-timer-logo">
+            <div class="compact-timer-text">
+                <div class="compact-timer-title">العد التنازلي لليوم الوطني ٩٥</div>
+            </div>
+        </div>
+        
+        <div class="compact-timer-display" id="mainCountdownTimer">
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="mainSeconds">0</div>
+                <div class="compact-time-label">ثانية</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="mainMinutes">0</div>
+                <div class="compact-time-label">دقيقة</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="mainHours">0</div>
+                <div class="compact-time-label">ساعة</div>
+            </div>
+            <div class="compact-time-separator">:</div>
+            <div class="compact-time-unit">
+                <div class="compact-time-value" id="mainDays">0</div>
+                <div class="compact-time-label">يوم</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Hero Section -->
+<div class="video-hero">
+    <div class="video-container">
+        <video class="video-preview" poster="{{ url_for('static', filename='images/video-poster.svg') }}" preload="metadata">
+            <source src="{{ url_for('static', filename='images/publer-1757785943743.MP4') }}" type="video/mp4">
+            متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+        <div class="video-overlay">
+            <div class="play-button" onclick="openVideoModal()"></div>
+            <img src="{{ url_for('static', filename='images/IMG_2309.PNG') }}" alt="شعار اليوم الوطني" class="national-day-logo">
+        </div>
+        <div class="video-info">
+            <img src="{{ url_for('static', filename='images/IMG_2309.PNG') }}" alt="شعار اليوم الوطني" class="video-info-logo">
+            <div class="video-title">عرض تقديمي لليوم الوطني</div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Card -->
+<div class="text-center">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header">
+            <div class="card-icon" style="background: linear-gradient(135deg, #58D68D, #27AE60);">
+                🗺️
+            </div>
+            <h2 class="card-title">استكشف خريطة مناطق المملكة</h2>
+            <p class="card-subtitle">تعرف على جميع مناطق المملكة العربية السعودية الـ13</p>
+        </div>
+        <div class="card-body">
+            <p>خريطة تفاعلية تعرض معلومات تفصيلية عن كل منطقة وعاصمتها</p>
+        </div>
+        <div class="card-footer">
+            <a href="{{ url_for('regions_map') }}" class="btn btn-primary btn-lg">استعرض الخريطة</a>
+        </div>
+    </div>
+</div>
+
+<!-- Video Modal -->
+<div class="video-modal" id="videoModal" onclick="closeVideoModal(event)">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeVideoModal()"></button>
+        <video class="modal-video" id="modalVideo" controls autoplay>
+            <source src="{{ url_for('static', filename='images/publer-1757785943743.MP4') }}" type="video/mp4">
+            متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Video modal functions
+function openVideoModal() {
+    const modal = document.getElementById('videoModal');
+    const video = document.getElementById('modalVideo');
+    modal.classList.add('active');
+    video.currentTime = 0; // Start from beginning
+    document.body.style.overflow = 'hidden'; // Prevent scrolling
+}
+
+function closeVideoModal(event) {
+    // Only close if clicking outside the video or on close button
+    if (event && event.target.classList.contains('modal-video')) {
+        return;
+    }
+    
+    const modal = document.getElementById('videoModal');
+    const video = document.getElementById('modalVideo');
+    modal.classList.remove('active');
+    video.pause();
+    document.body.style.overflow = 'auto'; // Restore scrolling
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-play preview (muted)
+    const previewVideo = document.querySelector('.video-preview');
+    if (previewVideo) {
+        previewVideo.muted = true;
+        previewVideo.loop = true;
+        previewVideo.play().catch(function(error) {
+            console.log('Auto-play was prevented:', error);
+        });
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeVideoModal();
+    }
+});
+</script>
+{% endblock %}
